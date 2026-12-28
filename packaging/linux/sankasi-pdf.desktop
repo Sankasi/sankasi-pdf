@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=PDF
+GenericName=PDF Editor
+Comment=Read, organize, combine, split and secure PDFs
+Exec=sankasi-pdf %F
+TryExec=sankasi-pdf
+Icon=sankasi-pdf
+Terminal=false
+StartupNotify=true
+StartupWMClass=sankasi-pdf
+Categories=Office;Viewer;
+Keywords=pdf;viewer;editor;annotate;sign;forms;merge;split;
+MimeType=application/pdf;

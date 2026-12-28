@@ -641,12 +641,12 @@ mod tests {
             repo: "owner/test".into(),
             revision: "1".into(),
             license: "MIT".into(),
-            source_url: "https://huggingface.co/owner/test".into(),
+            source_url: "https://sankasi.invalid/owner/test".into(),
             files: vec![ModelFile {
                 name: "model.bin".into(),
                 bytes: body.len() as u64,
                 sha256: sha256_hex(body),
-                url: "https://huggingface.co/owner/test/model.bin".into(),
+                url: "https://sankasi.invalid/owner/test/model.bin".into(),
             }],
         };
         std::fs::write(dir.path().join("model.bin"), body).expect("write");

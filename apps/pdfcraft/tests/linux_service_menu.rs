@@ -6,7 +6,7 @@
 
 use std::path::Path;
 
-const APP_ID: &str = "ai.storyteller.pdfcraft";
+const APP_ID: &str = "sankasi-pdf";
 
 fn read(relative: &str) -> String {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");

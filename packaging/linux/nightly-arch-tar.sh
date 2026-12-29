@@ -21,7 +21,7 @@ rm -rf "$stage/share/kio/servicemenus" "$stage/share/nemo/actions" \
   "$stage/share/file-manager/actions" "$stage/share/pdfcraft/nautilus-scripts"
 rmdir -p --ignore-fail-on-non-empty "$stage/share/kio" "$stage/share/nemo" "$stage/share/file-manager" 2>/dev/null || true
 # Keep OCR models under share/pdfcraft-nightly so the Arch nightly package can install
-# side-by-side with stable ai.storyteller.pdfcraft without file conflicts on /usr/share/pdfcraft.
+# side-by-side with stable sankasi-pdf without file conflicts on /usr/share/pdfcraft.
 if [[ -d "$stage/share/pdfcraft" ]]; then
   mv "$stage/share/pdfcraft" "$stage/share/pdfcraft-nightly"
 fi

@@ -11,5 +11,5 @@ X-KDE-StartupNotify=false
 
 [Desktop Action combine]
 Name=Combine files in PdfCraft
-Icon=ai.storyteller.pdfcraft
+Icon=sankasi-pdf
 Exec=pdfcraft --combine %F

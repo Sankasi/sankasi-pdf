@@ -1,14 +1,14 @@
 [Desktop Entry]
 Type=Application
-Name=PdfCraft
+Name=PDF
 GenericName=PDF Editor
 Comment=Read, organize, combine, split and secure PDFs
-Exec=pdfcraft %U
+Exec=sankasi-pdf
 TryExec=pdfcraft
-Icon=ai.storyteller.pdfcraft
+Icon=sankasi-pdf
 Terminal=false
 StartupNotify=true
-StartupWMClass=ai.storyteller.pdfcraft
+StartupWMClass=sankasi-pdf
 Categories=Office;Viewer;
 Keywords=pdf;viewer;editor;annotate;sign;forms;merge;split;
 MimeType=application/pdf;
@@ -19,5 +19,5 @@ Actions=Combine;
 # one: kio-servicemenus/ (Dolphin), nemo-actions/ (Nemo), file-manager-actions/ (PCManFM) and
 # nautilus-scripts/ (GNOME Files, copied by hand).
 [Desktop Action Combine]
-Name=Combine files in PdfCraft
-Exec=pdfcraft --combine %U
+Name=PDF
+Exec=sankasi-pdf

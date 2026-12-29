@@ -26,7 +26,7 @@ set -euo pipefail
 # shellcheck source=../env.sh
 . "$(dirname "${BASH_SOURCE[0]}")/../env.sh"
 HERE="$ROOT/packaging/linux"
-APP_ID=ai.storyteller.pdfcraft
+APP_ID=sankasi-pdf
 
 SKIP_BUILD=0
 FORMATS="appimage deb rpm tar cli"
@@ -84,7 +84,7 @@ install -Dm644 "$HERE/$APP_ID.desktop" "$STAGE/usr/share/applications/$APP_ID.de
 if [[ "$IS_NIGHTLY" = 1 ]]; then
   # The Nightly launchers pass everything after `--` as files, so the quicklist's `--combine` would
   # be opened as a file name: drop the Combine action (the `Actions=` line and its group).
-  sed -e 's|^StartupWMClass=.*|StartupWMClass=ai.storyteller.pdfcraft.nightly|' \
+  sed -e 's|^StartupWMClass=.*|StartupWMClass=sankasi-pdf.nightly|' \
       -e '/^Actions=/d' -e '/^\[Desktop Action Combine\]$/,$d' \
       "$STAGE/usr/share/applications/$APP_ID.desktop" >"$STAGE/usr/share/applications/$APP_ID.desktop.tmp"
   mv "$STAGE/usr/share/applications/$APP_ID.desktop.tmp" "$STAGE/usr/share/applications/$APP_ID.desktop"

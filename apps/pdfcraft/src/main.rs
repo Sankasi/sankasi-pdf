@@ -598,10 +598,12 @@ fn retry_with_gl(choice: RendererChoice, app_started: bool) -> bool {
 fn native_options(integrated: bool, renderer: eframe::Renderer) -> eframe::NativeOptions {
     let mut viewport = egui::ViewportBuilder::default()
         .with_title(app_title())
-        .with_inner_size([1440.0, 920.0])
+        // 1280x800, not 1440x920: on a smaller screen the window must still land on it, so the
+        // first frame is seen; `fit_first` maximises it when it is larger than the monitor.
+        .with_inner_size([1280.0, 800.0])
         .with_min_inner_size(pdfcraft_ui_egui::MIN_WINDOW_SIZE)
         .with_drag_and_drop(true)
-        // Wayland app id: matches packaging/linux/ai.storyteller.pdfcraft.desktop (or .nightly).
+        // Wayland app id: matches packaging/linux/sankasi-pdf.desktop (or .nightly).
         .with_app_id(app_id());
     // eframe replaces ICON_BIG with a system-sized icon on its first active frame.
     // An explicitly empty icon disables that setter (None selects eframe's default).

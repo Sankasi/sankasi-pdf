@@ -1,4 +1,4 @@
-//! Agents in the open window: the CLI's side of the ArtCraft Launcher's switch.
+//! Agents in the open window: the CLI's side of the Sankasi Launcher's switch.
 //!
 //! While the launcher's *Settings › AI agents* switch names PdfCraft (behind the suite's `AI-MCP`
 //! flag), the desktop app serves its control channel on loopback and publishes where in its
@@ -43,7 +43,7 @@ mod agent_settings;
 
 pub use agent_settings::{read_prefs, read_settings};
 
-/// The id the ArtCraft Launcher's app list names PdfCraft by (its catalog id).
+/// The id the Sankasi Launcher's app list names PdfCraft by (its catalog id).
 pub const LAUNCHER_APP_ID: &str = "pdfcraft";
 /// The app's name in messages and its default agent folder (`Documents/ArtCraft/Agents/PdfCraft`).
 pub const APP_NAME: &str = "PDF";
@@ -57,7 +57,7 @@ const MAX_REPLY_BYTES: u64 = MAX_RESPONSE_BYTES as u64 + 1024;
 
 /// Whether the person lets agents use PdfCraft now: with the suite's `AI-MCP` flag, the
 /// launcher's switch; without it, PdfCraft's own consent `connect_agents` (*Let AI agents use this
-/// window* in Preferences › AI Integrations, `agent_settings::AgentPrefs`).
+/// window* in Preferences › Agents, `agent_settings::AgentPrefs`).
 pub fn allowed_now(connect_agents: bool) -> bool {
     shared::agents_allowed(shared::mcp_flag(), shared::launcher_allows(LAUNCHER_APP_ID), connect_agents)
 }
@@ -200,7 +200,7 @@ fn tool_entries() -> Vec<Value> {
         json!({"name": FOLDERS_TOOL, "title": "Agent folders", "description": FOLDERS_TOOL_DESCRIPTION,
             "inputSchema": object(json!({}), vec![]), "annotations": read_only("Agent folders")}),
         json!({"name": "ui_state", "title": "Window state",
-            "description": "The open PDF window: its documents (name, path, page count, dirty), the active document, page and zoom, mode, panels, open dialog and notices. Needs the open window, with AI agents let in (Preferences › AI Integrations › Let AI agents use this window; with the suite's AI-MCP flag, ArtCraft Launcher › Settings › AI agents).",
+            "description": "The open PDF window: its documents (name, path, page count, dirty), the active document, page and zoom, mode, panels, open dialog and notices. Needs the open window, with AI agents let in (Preferences › Agents › Let AI agents use this window; with the suite's AI-MCP flag, Sankasi Launcher › Settings › AI agents).",
             "inputSchema": object(json!({}), vec![]), "annotations": read_only("Window state")}),
         json!({"name": "ui_inspect", "title": "Window controls",
             "description": "The controls of the open PDF window in tree order: id, role, label, value, rect (points), enabled, toggled, focused. Filter by query (words in the label), role or focused; limit caps the list. Needs the open window.",
@@ -289,7 +289,7 @@ fn roots_for(folders: &AgentFolders, confine: bool) -> Result<Option<Arc<Automat
     let roots = AutomationRoots::new(folders.read.as_deref(), folders.write.as_deref())?;
     if roots.is_none() && confine {
         return Err(
-            "there is no agent folder (Documents/ArtCraft/Agents/PDF could not be made, and none is set in Preferences › AI Integrations)"
+            "there is no agent folder (Documents/ArtCraft/Agents/PDF could not be made, and none is set in Preferences › Agents)"
                 .into(),
         );
     }
@@ -428,7 +428,7 @@ impl LiveSessions {
             return Ok(());
         }
         Err(
-            "this command was started with folders of its own (--automation-read-root/--automation-write-root), and the PDF window holds agents to the agent folders of its Preferences › AI Integrations instead, so the window tools are off: start the command without those flags, or set the same folders there. The document tools work."
+            "this command was started with folders of its own (--automation-read-root/--automation-write-root), and the PDF window holds agents to the agent folders of its Preferences › Agents instead, so the window tools are off: start the command without those flags, or set the same folders there. The document tools work."
                 .into(),
         )
     }
@@ -499,7 +499,7 @@ impl Sessions for LiveSessions {
             match self.live.resolve()? {
                 Route::Window(window) => window_content(window.lock().unwrap_or_else(PoisonError::into_inner).call(&method, params)?),
                 Route::Headless(_) => Err(format!(
-                    "{name} needs the open PDF window, and this session works without one: open PDF with AI agents let in (Preferences › AI Integrations › Let AI agents use this window; with the suite's AI-MCP flag, ArtCraft Launcher › Settings › AI agents). The document tools work here."
+                    "{name} needs the open PDF window, and this session works without one: open PDF with AI agents let in (Preferences › Agents › Let AI agents use this window; with the suite's AI-MCP flag, Sankasi Launcher › Settings › AI agents). The document tools work here."
                 )),
             }
         }))
@@ -507,7 +507,7 @@ impl Sessions for LiveSessions {
 
     fn instructions(&self) -> Option<&str> {
         Some(
-            "While PDF's window is open and AI agents may use it (Preferences › AI Integrations › Let AI agents use this window; with the suite's AI-MCP flag, ArtCraft Launcher › Settings › AI agents), ui_state, ui_inspect, \
+            "While PDF's window is open and AI agents may use it (Preferences › Agents › Let AI agents use this window; with the suite's AI-MCP flag, Sankasi Launcher › Settings › AI agents), ui_state, ui_inspect, \
              ui_screenshot, ui_open, ui_command and control_call drive that window. The document tools work on documents this session \
              opens itself, not on the window's tabs: open and save files in the folders agent_folders names, and show a saved result in \
              the window with ui_open.",

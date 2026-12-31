@@ -55,6 +55,8 @@ pub fn write_settings(dir: &Path, prefs: &AgentPrefs) -> std::io::Result<()> {
     let text = serde_json::to_vec_pretty(&prefs_json(prefs)).map_err(std::io::Error::other)?;
     let partial = dir.join(format!("{SETTINGS_FILE}.{}.tmp", std::process::id()));
     std::fs::write(&partial, text)?;
+    // Flush before the rename, so a crash or full disk leaves the old settings, never half.
+    std::fs::File::open(&partial)?.sync_all()?;
     std::fs::rename(&partial, dir.join(SETTINGS_FILE)).inspect_err(|_| {
         let _ = std::fs::remove_file(&partial);
     })

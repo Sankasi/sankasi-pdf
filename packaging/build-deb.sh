@@ -41,7 +41,7 @@ Architecture: $ARCH
 Maintainer: Sankasi <noreply@sankasi.com>
 Section: $SECTION
 Priority: optional
-Depends: libc6 (>= 2.35), libgcc-s1, libxkbcommon0, libvulkan1 | libegl1
+Depends: libc6 (>= 2.35), libgcc-s1, libxkbcommon0, libxkbcommon-x11-0, libvulkan1 | libegl1
 Recommends: libwayland-client0, libx11-6, libx11-xcb1, libxcursor1, libxi6
 Homepage: https://sankasi.com
 Description: $DISPLAY

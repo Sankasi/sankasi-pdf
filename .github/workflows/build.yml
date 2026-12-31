@@ -92,4 +92,9 @@ jobs:
           key: tests-${{ hashFiles('Cargo.lock', 'rust-toolchain.txt') }}
           restore-keys: tests-
       - name: Tests (this app's own crates)
-        run: cargo test --release --locked --workspace
+        # As a non-root user: the container's root ignores read-only mode bits,
+        # and batch_failures::read_only_output_folder_publishes_nothing needs them.
+        run: |
+          useradd -m runner
+          chown -R runner:runner "$PWD" /opt/cargo /opt/rustup
+          su runner -c "cd '$PWD' && HOME=/home/runner CARGO_HOME=/opt/cargo RUSTUP_HOME=/opt/rustup PATH=/opt/cargo/bin:\$PATH cargo test --release --locked --workspace"

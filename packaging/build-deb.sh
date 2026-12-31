@@ -9,6 +9,18 @@ COMMIT="$(git rev-parse --short HEAD 2>/dev/null || echo "${GITHUB_SHA:0:7}")"; 
 VERSION="$(grep -m1 '^version' Cargo.toml | sed -n 's/.*= *"\([^"]*\)".*/\1/p')"
 PKG_VERSION="${VERSION:-0.0.0}~git.${COMMIT}"
 ARCH="$(dpkg --print-architecture)"
+# Interface translations: embed the craft-i18n catalogs at the commit craft-i18n.rev pins,
+# so the .deb is not English only. A caller may set CRAFT_I18N_DIR to a checkout instead.
+if [ -z "${CRAFT_I18N_DIR:-}" ]; then
+    I18N_TMP="$(mktemp -d)"
+    trap 'rm -rf "$ST" "$I18N_TMP"' EXIT
+    git init -q "$I18N_TMP"
+    git -C "$I18N_TMP" remote add origin https://github.com/storytold/craft-i18n
+    git -C "$I18N_TMP" fetch -q --depth 1 origin "$(tr -d '[:space:]' < craft-i18n.rev)"
+    git -C "$I18N_TMP" checkout -q FETCH_HEAD
+    export CRAFT_I18N_DIR="$I18N_TMP"
+    export CRAFT_I18N_REQUIRED=1
+fi
 cargo build --release -p "$PKG_NAME" ${FEATURES:+--features "$FEATURES"}
 BIN="target/release/$BINARY"
 [ -x "$BIN" ] || { echo "build-deb: $BIN missing" >&2; exit 1; }

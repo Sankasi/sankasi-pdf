@@ -85,7 +85,7 @@ fn startup_breadcrumbs_reach_the_portable_log_before_quit() {
         {
             break socket;
         }
-        assert!(app.0.try_wait().unwrap().is_none(), "PDF exited during startup");
+        assert!(app.0.try_wait().unwrap().is_none(), "PDF exited during startup; log: {:?}", std::fs::read_to_string(&log));
         assert!(Instant::now() < deadline, "listening on {listening:?}; startup log: {:?}", std::fs::read_to_string(&log));
         std::thread::sleep(Duration::from_millis(100));
     };

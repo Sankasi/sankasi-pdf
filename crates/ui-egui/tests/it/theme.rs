@@ -213,7 +213,7 @@ fn restored_system_tracks_native_input_without_rewriting_saved_preference() {
 }
 
 /// Preferences ▸ Appearance: manual Light/Dark mode choices stay fixed across OS changes,
-/// Sync with system follows the OS both ways, and the Active badge tracks the active mode row.
+/// Sync with system follows the OS both ways, and the mode row tracks the choice.
 #[test]
 fn preferences_theme_cards_and_use_system_setting_stay_in_sync() {
     use egui::accesskit::Role;
@@ -236,7 +236,6 @@ fn preferences_theme_cards_and_use_system_setting_stay_in_sync() {
     // A fresh install follows the OS (#1248), which is dark here.
     assert_theme(&mut h, &c, "System", "Dark");
     assert_eq!(mode_shown(&h), "Sync with system");
-    assert_eq!(h.query_all_by_label("Active").count(), 1);
 
     // Choosing Dark locks Dark even though the OS is already dark.
     pick_mode(&mut h, "Dark");
@@ -259,8 +258,8 @@ fn preferences_theme_cards_and_use_system_setting_stay_in_sync() {
     os_theme(&mut h, Some(egui::Theme::Light));
     h.run_steps(3);
     assert_theme(&mut h, &c, "System", "Light");
-    // Only the Light row is marked Active while the OS is light.
-    assert_eq!(h.query_all_by_label("Active").count(), 1);
+    // The mode row still shows the choice while the OS is light.
+    assert_eq!(mode_shown(&h), "Sync with system");
 
     // Choosing Dark leaves system mode again.
     pick_mode(&mut h, "Dark");

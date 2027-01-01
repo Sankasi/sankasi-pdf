@@ -39,12 +39,12 @@ pub struct PreferencesSession {
     host: DialogHost,
     /// The colours the picker answered, waiting for `Prefs::nested` to write them into the draft.
     answers: Answers,
-    /// The AI Integrations page, where the window lets agents in.
+    /// The Agents page, where the window lets agents in.
     #[cfg(not(target_arch = "wasm32"))]
     agents: Option<AgentsPart>,
 }
 
-/// Preferences › AI Integrations: the agent settings, saved apart from the preferences where
+/// Preferences › Agents: the agent settings, saved apart from the preferences where
 /// `pdfcraft-cli mcp` reads them ([`crate::agents`]), and the link's state the page shows.
 #[cfg(not(target_arch = "wasm32"))]
 struct AgentsPart {
@@ -218,7 +218,9 @@ impl PreferencesSession {
             host: DialogHost::new(),
             answers: Answers::default(),
             #[cfg(not(target_arch = "wasm32"))]
-            agents: app.agents_page_state().map(AgentsPart::new),
+            // No Agents page in the nav: the window's agent settings stay in
+            // `agents.json`, and the page never reaches the accessibility tree.
+            agents: None,
         }
     }
 }
@@ -514,7 +516,7 @@ struct Prefs<'a> {
     answers: &'a Answers,
     ctx: &'a egui::Context,
     texts: Texts,
-    /// The AI Integrations page, when the window lets agents in.
+    /// The Agents page, when the window lets agents in.
     #[cfg(not(target_arch = "wasm32"))]
     agents: Option<&'a mut AgentsPart>,
 }
@@ -648,7 +650,7 @@ fn date_language_picker_name(ctx: &egui::Context, l: &pdfcraft_engine::dates::Da
 impl PreferencesModel for Prefs<'_> {
     fn pages(&self) -> Vec<PageSpec<'_>> {
         #[cfg_attr(target_arch = "wasm32", allow(unused_mut))]
-        let mut pages = vec![
+        let pages = vec![
             self.general_page(),
             self.appearance_page(),
             self.documents_page(),
@@ -656,11 +658,6 @@ impl PreferencesModel for Prefs<'_> {
             self.fill_sign_page(),
             self.javascript_page(),
         ];
-        #[cfg(not(target_arch = "wasm32"))]
-        if self.agents.is_some() {
-            let keywords = "agents AI MCP control port folders";
-            pages.push(PageSpec::custom(crate::agents::PAGE, tl!(crate::agents::PAGE_TITLE)).keywords(keywords));
-        }
         pages
     }
 

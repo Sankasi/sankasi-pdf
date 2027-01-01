@@ -25,6 +25,11 @@ fn pick(files: &dyn Files, params: &Value) -> Result<Value, String> {
     let [field] = given.as_slice() else { return Err(refused("give exactly one field")) };
     let picked = match *field {
         "files" => Picked::Paths(paths(params.get("files"))?),
+        // A Save picker only writes on `Saved`; a `Paths` answer cancels it.
+        "save" => Picked::Saved {
+            path: PathBuf::from(read.str_field("save").map_err(refused)?.ok_or_else(|| refused("missing `save`"))?),
+            file_type: None,
+        },
         "cancel" => match read.bool_field("cancel").map_err(refused)? {
             Some(true) => Picked::Cancelled,
             _ => return Err(refused("cancel must be true")),

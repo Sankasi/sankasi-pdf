@@ -495,6 +495,12 @@ impl FilePanels {
                 self.dialogs.ask_message(self.replace_message(&question.settled), id);
             }
         }
+        // A forced answer given after its pick was already asked settles it now.
+        for (id, answer) in self.settle_forced() {
+            if let Some(question) = self.finish(id, answer, false) {
+                self.dialogs.ask_message(self.replace_message(&question.settled), id);
+            }
+        }
         self.cancel_forgotten();
         // A replace question queued by `finish` shows in the same pass, so the loop runs until no
         // answer is left to settle.
@@ -537,6 +543,12 @@ impl FilePanels {
                 self.choosers.push(AskedChooser { id, request, cause: None, dialog: None });
             } else {
                 self.ask_panel(id, &request);
+            }
+        }
+        // A forced answer given after its pick was already asked settles it now.
+        for (id, answer) in self.settle_forced() {
+            if let Some(question) = self.finish(id, answer, false) {
+                self.prompts.push(AskedPrompt { id, question, dialog: None });
             }
         }
         self.cancel_forgotten();
@@ -698,6 +710,14 @@ impl FilePanels {
             return None;
         }
         inner.forced.pop_front()
+    }
+
+    /// The pending picks with a forced answer waiting, in ticket order: an answer given
+    /// after its pick was already asked (so no request arrives to take it) settles here.
+    fn settle_forced(&mut self) -> Vec<(PickId, Answer)> {
+        let mut ids: Vec<PickId> = lock(&self.inner).pending.keys().copied().collect();
+        ids.sort_unstable();
+        ids.into_iter().filter_map(|id| self.forced_answer(id).map(|answer| (id, answer))).collect()
     }
 
     /// Queues the native panel of pick `id`.

@@ -482,7 +482,7 @@ pub const COMMANDS: &[CommandSpec] = &[
     c("page.properties", "Page properties…", PAGES, None, Modification, "info"),
     c("help.shortcuts", "Keyboard shortcuts", HELP, None, Nothing, "circle-help"),
     c("help.about", "About PDF", HELP, None, Nothing, "info"),
-    c("help.check_updates", "Check for updates", HELP, None, Nothing, "refresh-cw"),
+    c("help.check_updates", "Check for updates", HELP, None, Nothing, "refresh"),
 ];
 
 pub fn command(id: &str) -> Option<&'static CommandSpec> {

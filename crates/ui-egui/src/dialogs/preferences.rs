@@ -193,7 +193,7 @@ mod agents_tests {
         );
         PdfCraftApp::install_runtime(&h.ctx);
         h.run();
-        h.get_by_label("Let AI agents use this window").click();
+        h.get_by_label("Let agents use this window").click();
         h.run();
         h.state().edited().connect_agents
     }

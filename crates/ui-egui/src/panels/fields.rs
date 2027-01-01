@@ -249,13 +249,31 @@ pub(crate) fn show(app: &mut PdfCraftApp, ui: &mut egui::Ui) -> PanelResult {
 /// line and then "…", as in v0.22.0: the row drops a value too wide for it, so a whole paragraph showed nothing (#9248).
 const PREVIEW_CHARS: usize = 18;
 
+/// The first `n` characters of `chars`, cut at the last word boundary within them: back off to the
+/// last whitespace (kept through it), else keep all `n`. The result is trimmed, so no trailing space.
+fn word_cut(chars: &[char], n: usize) -> String {
+    let n = n.min(chars.len());
+    let end = chars[..n]
+        .iter()
+        .rposition(|c| c.is_whitespace())
+        .map_or(n, |pos| pos + 1);
+    chars[..end].iter().collect::<String>().trim_end().to_string()
+}
+
 /// A Fields panel row's value: its first line, cut to [`PREVIEW_CHARS`] with "…" when the value goes on.
 fn value_preview(value: &str) -> String {
     // A multiline field's lines end with CR, LF or both (PDF 32000 12.7.4.3).
     let first = value.split(['\r', '\n']).next().unwrap_or_default();
     let more_lines = value[first.len()..].chars().any(|c| !c.is_whitespace());
     if first.chars().count() > PREVIEW_CHARS {
-        format!("{}…", first.chars().take(PREVIEW_CHARS - 1).collect::<String>())
+        // Cut at the last word boundary within the first PREVIEW_CHARS - 1 characters, keeping the
+        // space before the "…", as the row did in v0.22.0.
+        let kept: Vec<char> = first.chars().take(PREVIEW_CHARS - 1).collect();
+        let end = kept
+            .iter()
+            .rposition(|c| c.is_whitespace())
+            .map_or(kept.len(), |pos| pos + 1);
+        format!("{}…", kept[..end].iter().collect::<String>())
     } else if more_lines {
         format!("{first}…")
     } else {
@@ -272,7 +290,7 @@ fn fit_width(text: &str, room: f32, width: &dyn Fn(&str) -> f32) -> String {
     let body = text.strip_suffix('…').unwrap_or(text);
     let chars: Vec<char> = body.chars().collect();
     // The most characters whose cut fits: widths grow with the count, so a binary search finds it.
-    let cut = |n: usize| format!("{}…", chars[..n].iter().collect::<String>().trim_end());
+    let cut = |n: usize| format!("{}…", word_cut(&chars, n));
     let (mut fits, mut over) = (0, chars.len());
     while fits + 1 < over {
         let mid = (fits + over) / 2;
